@@ -1,12 +1,21 @@
-import java.math.BigDecimal;
 import java.util.List;
-record Transaction(String customerId, BigDecimal amount) {}
+
+record Transaction(String customerId, String description) {}
+
+interface TransactionRepository {
+    List<Transaction> findForCustomer(String customerId);
+}
+
 public class TransactionService {
-    static BigDecimal totalForCustomer(List<Transaction> transactions, String customerId) {
-        // TODO: Sum valid transactions for this customer.
-        return BigDecimal.ZERO;
+    private final TransactionRepository repository;
+
+    public TransactionService(TransactionRepository repository) {
+        this.repository = repository;
     }
-    public static void main(String[] args) {
-        // Discuss nulls, currencies, scale/rounding, data size and testability.
+
+    List<Transaction> transactionsFor(String customerId) {
+        return repository.findForCustomer(customerId);
     }
+
+    // How would you test this service without connecting to a real database?
 }
