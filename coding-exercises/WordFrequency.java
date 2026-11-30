@@ -4,7 +4,9 @@ public class WordFrequency {
 
     /**
      * Count words case-insensitively.
-     * Treat punctuation as a separator and ignore blank tokens.
+     * Treat spaces and punctuation as separators.
+     * This exercise uses basic English letters and digits; advanced regex
+     * or Unicode tokenisation knowledge is not expected.
      *
      * Example: "Java, Kotlin! java is fun."
      * -> java=2, kotlin=1, is=1, fun=1
