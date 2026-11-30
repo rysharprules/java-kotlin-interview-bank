@@ -21,13 +21,15 @@ Follow-ups: implement with loops and then streams; discuss nulls, immutability, 
 
 File: `WordFrequency.java`
 
-Implement a method that counts words in a sentence, case-insensitively. Treat punctuation as separators, ignore blank tokens, and return counts.
+Implement a method that counts words in a sentence, case-insensitively. Treat spaces and punctuation as separators, ignore blank tokens, and return counts.
+
+This exercise uses basic English letters and digits. Advanced regular-expression or Unicode tokenisation knowledge is not expected.
 
 Example input: `"Java, Kotlin! java is fun."`
 
 Expected counts: `java=2, kotlin=1, is=1, fun=1`
 
-Follow-ups: deterministic ordering, Unicode/punctuation assumptions, complexity, empty/null input, and how the candidate would test it.
+Follow-ups: ask the candidate to explain their approach, then optionally whether they can express it using Java Streams. Discuss ordering, complexity, empty/null input, and how they would test it. A correct enhanced-for loop is a perfectly good answer; Streams are an optional extension.
 
 ## Interview guidance
 
