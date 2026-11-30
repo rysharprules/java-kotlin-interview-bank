@@ -1,10 +1,14 @@
 import java.util.*;
+
 public class CollectionChoice {
     public static void main(String[] args) {
         List<String> blocked = List.of("A12", "B34", "C56");
         String candidate = "B34";
-        // This lookup happens thousands of times. Would you change the collection?
+
+        // We check whether an ID is blocked thousands of times.
+        // Which collection would you choose, and why?
         System.out.println(blocked.contains(candidate));
-        // Discuss complexity, duplicates, ordering and conversion cost.
+
+        // What if insertion order mattered? What if duplicates were allowed?
     }
 }
