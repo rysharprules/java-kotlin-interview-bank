@@ -90,58 +90,39 @@ Fields and static methods are hidden rather than dynamically overridden. Ask the
 
 **Candidate code**
 ```java
-static void process(Object value) { System.out.println("Object"); }
-static void process(String value) { System.out.println("String"); }
-static void process(Integer value) { System.out.println("Integer"); }
+static void process(Collection<String> values) {
+    System.out.println("Collection");
+}
 
-process("hello");
-process(42);
-// process(null);
+static void process(List<String> values) {
+    System.out.println("List");
+}
+
+Collection<String> values = List.of("one", "two");
+process(values);
 ```
 
-**Output while the null call is commented out**
-```text
-String
-Integer
-```
-
-The compiler chooses the most specific applicable overload: a String argument selects `process(String)`; the int literal is boxed to Integer and selects `process(Integer)`.
-
-**Follow-up: what happens if we uncomment `process(null)`?**
-
-**Result:** compilation fails with an ambiguous-method error. Null can be passed to either String or Integer, and neither type is more specific than the other. The compiler cannot choose between the two overloads.
-
-**Follow-up: how could you make the call compile?**
-
-Cast null to the intended type:
-```java
-process((String) null);
-```
 **Output**
 ```text
-String
+Collection
 ```
 
-**What this validates:** compile-time overload resolution, reference conversions/boxing, and understanding that ambiguity is detected by the compiler rather than at runtime.
+Although the object created by `List.of(...)` is a List, the variable is declared as `Collection<String>`. Overload resolution happens at compile time and uses the declared (compile-time) type of the argument expression. Therefore `process(Collection<String>)` is selected.
+
+**Follow-up: what if line 9 were changed to `List<String> values = List.of(...)`?**
+
+**Output**
+```text
+List
+```
+
+Now the compiler sees a List argument, so the more specific `process(List<String>)` overload is selected.
+
+This is a useful contrast with overriding: overload selection is compile-time; overridden instance-method dispatch is runtime and uses the actual object's class. This is the key distinction to listen for.
 
 ## Q04 — Streams
 
-**Candidate code**
-```java
-var employees = List.of(
-    new Employee("Sam", true), new Employee("Jo", false),
-    new Employee("Sam", true), new Employee("Alex", true)
-);
-var names = employees.stream()
-    .filter(Employee::active)
-    .map(Employee::name)
-    .distinct()
-    .sorted()
-    .toList();
-System.out.println(names);
-```
-
-**Output**
+**Candidate code output**
 ```text
 [Alex, Sam]
 ```
@@ -152,9 +133,16 @@ System.out.println(names);
 - `sorted` sorts names in natural order.
 - `toList` is the terminal operation and returns an unmodifiable list.
 
-Intermediate operations are generally lazy; the terminal operation triggers traversal. Streams are not reusable. Prefer stateless, side-effect-free operations. Parallel streams are not automatically faster and can be unsafe with shared mutable state.
+**Follow-up: what if we remove `.toList()`? What is `names`, and what does println print?**
 
-**Useful follow-ups:** When is a loop clearer? What would happen if the terminal operation were removed?
+The expression assigned to `names` is now a `Stream<String>`, not a List. Since the pipeline has no terminal operation, it has not been executed. Printing the stream prints its stream description/identity, not the employee names; the exact identity/hash portion is not stable. It will look broadly like:
+```text
+java.util.stream.ReferencePipeline$...
+```
+
+The important answer is that intermediate operations are lazy and a terminal operation such as `toList()`, `collect()`, `forEach()` or `count()` is needed to consume the stream. Do not require an exact stream identity string.
+
+Streams are not reusable. Prefer stateless, side-effect-free operations. Parallel streams are not automatically faster and can be unsafe with shared mutable state.
 
 ## Q05 — Null handling and Optional
 
@@ -249,39 +237,58 @@ The conversion has a cost, so it makes sense when the collection is reused for m
 
 ## Q07 — Control flow and tracing
 
-**Original code**
-```java
-int total = 0;
-for (int i = 1; i <= 5; i++) {
-    if (i == 3) continue;
-    total += i;
-}
-System.out.println(total);
-```
+The updated candidate example uses nested loops and a labelled break.
 
 **Output**
 ```text
-12
+1,1
+1,2
+1,3
+2,1
 ```
 
-The loop adds 1, 2, 4 and 5. When `i == 3`, `continue` skips the rest of that iteration and proceeds to the next iteration.
+When row 2, column 2 is reached, `break outer` exits the outer loop entirely. An ordinary `break` would exit only the innermost loop; the outer loop would continue with row 3.
 
-**Follow-up: what if we change `continue` to `break`?**
+**Follow-up:** “What's the difference between break and a labelled break?”
 
-**Output**
-```text
-3
-```
-
-When `i == 3`, `break` exits the loop entirely. Only 1 and 2 have been added.
-
-**Optional follow-up:** ask what a labelled break does in nested loops. It exits the labelled outer loop, not merely the innermost loop.
+A good answer: ordinary `break` exits the nearest enclosing loop or switch. A labelled break exits the statement carrying that label, which is useful for leaving nested loops in one step.
 
 ## Q08 — Exceptions
 
-Checked exceptions must be caught or declared; unchecked exceptions are subclasses of `RuntimeException` (or `Error`). Catch exceptions where recovery, translation or meaningful handling is possible. Avoid swallowing them or catching overly broad types without a reason. Preserve causes when wrapping exceptions.
+The candidate example currently prints:
+```text
+0
+0
+```
 
-**Useful follow-up:** when should a method throw an exception versus return a result that represents failure?
+The problem is that a valid age of zero and invalid input both produce the same result. Returning a magic value loses information and can hide bad input.
+
+**One better option: return OptionalInt**
+```java
+static OptionalInt parseAge(String input) {
+    try {
+        return OptionalInt.of(Integer.parseInt(input));
+    } catch (NumberFormatException e) {
+        return OptionalInt.empty();
+    }
+}
+
+System.out.println(parseAge("0"));
+System.out.println(parseAge("unknown"));
+```
+
+**Output**
+```text
+OptionalInt[0]
+OptionalInt.empty
+```
+
+The key change in the catch is returning `OptionalInt.empty()` rather than `0`. Another valid choice is to let `NumberFormatException` propagate if the caller is expected to handle invalid input.
+
+**Checked vs unchecked**
+- Checked exceptions must be caught or declared in the method signature (for example, `IOException`).
+- Unchecked exceptions are subclasses of `RuntimeException`; the compiler does not require them to be caught or declared (for example, `NumberFormatException`).
+- Catch where you can recover, translate, or add useful context. Avoid swallowing exceptions or catching overly broad types without a reason.
 
 ## Q09 — Discount calculator and boundary conditions
 
@@ -324,37 +331,22 @@ For money, prefer `BigDecimal` constructed from strings (or integer minor units 
 
 ## Q10 — Code review and refactoring
 
-**Candidate prompt:** Read the method and talk through anything you would change. Pick one improvement and explain how you would check that behaviour has not changed.
+**Candidate prompt:** “What do you think of this code? What issues do you see?”
 
-```java
-static List<String> names(List<String> input) {
-    List<String> result = new ArrayList<>();
-    if (input != null) {
-        for (String value : input) {
-            if (value != null && !value.isEmpty()) result.add(value.toUpperCase());
-        }
-    }
-    return result;
-}
-
-System.out.println(names(Arrays.asList("alex", null, "", "sam")));
-```
-
-**Output**
+**Original output**
 ```text
 [ALEX, SAM]
 ```
 
-This is primarily a code-review conversation, not necessarily a second coding exercise. Ask the candidate to identify issues, prioritise them, and optionally implement one small change.
+This is a short code-review discussion. Ask the candidate to identify and prioritise issues, not to rewrite the whole method. Useful observations include:
+- Null input silently returns an empty list. Is that the intended contract?
+- Null elements are ignored.
+- Whitespace-only strings are retained because `isEmpty()` does not trim.
+- `toUpperCase()` uses the default locale; `Locale.ROOT` is safer for machine-oriented transformations.
+- The method is readable, and a stream rewrite is not automatically an improvement.
+- Tests should capture existing behaviour before changing it.
 
-**Things a strong candidate might raise**
-- What should null input mean: empty result, or invalid input? Make the contract explicit.
-- Should whitespace-only strings be ignored? Current code keeps them because `" "` is not empty.
-- Use `Locale.ROOT` for locale-independent machine transformations.
-- Extract a predicate or use a stream only if it improves readability; the loop is already understandable.
-- Add tests before refactoring, including null input, null elements, empty strings, whitespace and locale-sensitive text.
-
-**One possible revised implementation**
+**Reviewer-only revised implementation (do not show initially)**
 ```java
 static List<String> names(List<String> input) {
     if (input == null) return List.of();
@@ -375,19 +367,37 @@ System.out.println(names(Arrays.asList("alex", null, "", " sam ")));
 [ALEX, SAM]
 ```
 
-This version intentionally changes the whitespace behaviour by trimming values and dropping whitespace-only entries. The candidate should notice and discuss that behaviour change rather than blindly refactor.
+This version deliberately trims values and drops whitespace-only entries, so it changes behaviour. Keep it as an optional extension only after the candidate has reviewed the original; asking them to compare the two can reveal whether they notice behavioural changes.
 
 ## Q11 — Concurrency
 
-Race conditions occur when threads access shared mutable state without adequate coordination. `synchronized` provides mutual exclusion and visibility; atomic classes support atomic operations; concurrent collections are designed for concurrent access. A thread-safe container does not automatically make a multi-step check-then-act operation atomic.
+The issue is that `count++` is a read-modify-write sequence, not one atomic operation. Two threads can read the same old value and overwrite one another's increments. The final count can therefore be lower than the total number of calls.
 
-**Useful follow-up:** why is incrementing a shared plain `int` not thread-safe? What does atomicity mean for a check-then-act operation?
+**Two standard fixes**
+
+Synchronize the increment and read:
+```java
+static class SynchronizedCounter {
+    private int count;
+    synchronized void increment() { count++; }
+    synchronized int value() { return count; }
+}
+```
+
+Or use an atomic type:
+```java
+static class AtomicCounter {
+    private final AtomicInteger count = new AtomicInteger();
+    void increment() { count.incrementAndGet(); }
+    int value() { return count.get(); }
+}
+```
+
+Both make the increment thread-safe. `AtomicInteger` is concise for a simple counter; `synchronized` is useful when a larger group of operations must be protected together. `volatile` alone does not make `count++` atomic.
 
 ## Q12 — Generics
 
-Generics provide compile-time type safety and reduce casts. Java generics are invariant: a `List<String>` is not a `List<Object>`, even though String is an Object.
-
-For example:
+**Candidate code**
 ```java
 static <T> T first(List<T> values) {
     return values.isEmpty() ? null : values.get(0);
@@ -402,9 +412,18 @@ System.out.println(first(words));
 one
 ```
 
-**Useful explanation:** `List<String>` can only contain strings through its typed API. `List<Object>` can contain any object. `List<?>` means a list of some unknown element type: you can safely read elements as Object, but cannot add an arbitrary String or other value (apart from null).
+Start by asking: “What is happening here, and what does it print?” The method is generic: the compiler infers `T` as String from the declared argument type `List<String>`, so the result is a String and no cast is needed at the call site.
 
-**Useful follow-up:** why use a generic method or generic class? What problem does it solve compared with using Object and casting? Type erasure is an optional deeper discussion, not a requirement.
+**Follow-up: what if we change the declared type on the list?**
+- `List<Object> words = List.of("one", "two");` is valid; the generic method infers `T` as Object. `println` still prints `one`, but the result's compile-time type is Object.
+- `List<?> words = List.of("one", "two");` is also valid. The method infers a captured unknown type; the returned value can be passed to println as Object.
+- `List<String>` is not assignable to `List<Object>`; generic types are invariant.
+
+**Further follow-up: what is type erasure?**
+
+Java implements generics largely through compile-time type checking. At runtime, generic type parameters are erased (typically to their bound, or Object when unbounded), with compiler-inserted casts where needed. This is why you cannot normally write `new T()` or check `instanceof List<String>` directly.
+
+Do not expect a detailed bytecode explanation. The main signal is that the candidate understands compile-time type safety and can explain the broad idea of erasure.
 
 ## Q13 — Resource lifecycle
 
@@ -438,39 +457,13 @@ Try-with-resources closes the resource automatically, including when an exceptio
 
 **Reviewer note:** Do not lead with “how do you use try-with-resources?” Let the candidate notice the lifecycle issue.
 
-## Q14 — Service design and testability
+## Q14 — Service design and testability (back burner)
 
-This question is intended to validate how a candidate structures business logic and isolates dependencies, rather than repeat the money/rounding discussion in Q09.
+Keep this as an optional question rather than part of the standard interview. It is mainly about testability and dependency isolation.
 
-**Candidate prompt:** Imagine a service that retrieves a customer's transactions from a repository and calculates a summary. Where would you put the calculation? How would you test it without connecting to a real database?
+If used, ask conversationally: “How would you test a service that depends on a repository without connecting to a real database?” A reasonable answer is to provide a fake or mock repository, stub the expected return values, and verify the service's behaviour. Candidates may mention Mockito or another mocking library, but do not require a particular framework. For a simple service, a hand-written fake may be enough.
 
-**Good answer signals**
-- Keep business rules in a method/class that can be tested independently.
-- Put database access behind a repository or other dependency.
-- Inject the dependency rather than constructing a database client inside the service.
-- Test normal cases, empty results and error behaviour.
-- Avoid unnecessary layers for a trivial feature; explain the trade-off.
-
-**Optional sketch**
-```java
-interface TransactionRepository {
-    List<Transaction> findForCustomer(String customerId);
-}
-
-class TransactionSummaryService {
-    private final TransactionRepository repository;
-
-    TransactionSummaryService(TransactionRepository repository) {
-        this.repository = repository;
-    }
-
-    List<Transaction> transactionsFor(String customerId) {
-        return repository.findForCustomer(customerId);
-    }
-}
-```
-
-There is no console output for this sketch. It is a discussion aid, not a required implementation. Ask how a fake repository could be supplied in a unit test.
+This is not a priority for the current role-specific interview, so it is fine to skip.
 
 ## Q15 — Java to Kotlin transition
 
