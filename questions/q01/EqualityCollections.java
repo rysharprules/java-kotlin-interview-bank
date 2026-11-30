@@ -8,6 +8,9 @@ public class EqualityCollections {
         Set<Employee> employees = new HashSet<>();
         employees.add(new Employee(1, "Alex"));
         employees.add(new Employee(1, "Alex"));
-        System.out.println(employees.size()); // What prints, and why?
+        System.out.println(employees.size());
+
+        // Follow-up: what changes if this is a TreeSet?
+        // Follow-up: what changes if Employee is a normal class rather than a record?
     }
 }
