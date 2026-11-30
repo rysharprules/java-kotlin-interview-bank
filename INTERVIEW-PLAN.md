@@ -35,14 +35,6 @@ Choose one exercise from `coding-exercises/` if time allows:
 
 Give the prompt and starter file only. Do not share `answers/` during the interview.
 
-## Suggested 60-minute structure
-
-- 5 min — introductions and candidate context
-- 15 min — quick-fire fundamentals and follow-ups
-- 10 min — short coding prompt or code review
-- 20 min — practical coding exercise or engineering depth
-- 10 min — Java-to-Kotlin transition and candidate questions
-
 ## Reviewer preparation
 
 Read `interviewer-guide/README.md` for selection guidance and scoring, and `answers/README.md` for exact outputs, variations and example answers.
