@@ -2,9 +2,13 @@ public class NullHandling {
     record Department(String name) {}
     record Employee(Department department) {}
 
+    static String departmentName(Employee employee) {
+        // TODO: safely return the department name, or "Unknown" if absent.
+        return null;
+    }
+
     public static void main(String[] args) {
-        Employee employee = new Employee(null);
-        // Safely obtain the department name.
-        // What should the method return when the department is absent?
+        System.out.println(departmentName(new Employee(null)));
+        System.out.println(departmentName(new Employee(new Department("Finance"))));
     }
 }
