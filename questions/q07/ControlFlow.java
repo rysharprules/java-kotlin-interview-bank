@@ -6,6 +6,7 @@ public class ControlFlow {
             total += i;
         }
         System.out.println(total);
-        // Trace the code; then explain a labelled break in nested loops.
+
+        // Follow-up: what changes if continue is replaced with break?
     }
 }
