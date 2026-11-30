@@ -16,6 +16,4 @@ public class TransactionService {
     List<Transaction> transactionsFor(String customerId) {
         return repository.findForCustomer(customerId);
     }
-
-    // How would you test this service without connecting to a real database?
 }
