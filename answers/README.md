@@ -67,9 +67,24 @@ The default `Object.equals()` is identity-based, so two separate instances are d
 
 ## Q02 — Inheritance, overriding and polymorphism
 
-An overridden instance method is selected at runtime based on the object's actual class (dynamic dispatch). The variable's declared type controls which members are available at compile time. Fields and static methods are hidden rather than dynamically overridden.
+**Candidate code**
+```java
+Animal animal = new Dog();
+animal.speak();
+```
 
-**Useful follow-up:** ask the candidate to distinguish overloading (compile-time method selection) from overriding (runtime dispatch).
+**Output**
+```text
+Dog
+```
+
+The object is a Dog, so the overridden instance method is selected at runtime (dynamic dispatch). The variable's declared type, Animal, controls which members are available at compile time.
+
+**Follow-up: what if we uncomment `animal.fetch()`?**
+
+**Result:** compilation fails. The compiler checks members against the declared type Animal, and Animal does not declare fetch(). The runtime object being a Dog does not make Dog-only methods available through an Animal reference.
+
+Fields and static methods are hidden rather than dynamically overridden. Ask the candidate to distinguish overloading (compile-time method selection) from overriding (runtime dispatch).
 
 ## Q03 — Overloading and method resolution
 
@@ -111,9 +126,35 @@ String
 
 ## Q04 — Streams
 
-A stream pipeline has a source, intermediate operations and a terminal operation. Intermediate operations are generally lazy; a terminal operation triggers traversal. Streams are not reusable. Prefer stateless, side-effect-free operations. Parallel streams are not automatically faster and can be unsafe with shared mutable state.
+**Candidate code**
+```java
+var employees = List.of(
+    new Employee("Sam", true), new Employee("Jo", false),
+    new Employee("Sam", true), new Employee("Alex", true)
+);
+var names = employees.stream()
+    .filter(Employee::active)
+    .map(Employee::name)
+    .distinct()
+    .sorted()
+    .toList();
+System.out.println(names);
+```
 
-**Useful follow-ups:** When is a loop clearer? What does `Stream.toList()` guarantee about mutability? (It returns an unmodifiable list.)
+**Output**
+```text
+[Alex, Sam]
+```
+
+- `filter` keeps active employees.
+- `map` transforms Employee objects into names.
+- `distinct` removes duplicate names.
+- `sorted` sorts names in natural order.
+- `toList` is the terminal operation and returns an unmodifiable list.
+
+Intermediate operations are generally lazy; the terminal operation triggers traversal. Streams are not reusable. Prefer stateless, side-effect-free operations. Parallel streams are not automatically faster and can be unsafe with shared mutable state.
+
+**Useful follow-ups:** When is a loop clearer? What would happen if the terminal operation were removed?
 
 ## Q05 — Null handling and Optional
 
@@ -476,7 +517,13 @@ println(names)
 
 ## Coding Exercise A — Transaction Summary
 
-A straightforward loop is a good solution. Streams are also acceptable if readable.
+The starter's sample input should produce:
+
+```text
+[COFFEE, RENT]
+```
+
+The runnable interviewer solution in `answers/TransactionSummary.java` prints the same output. A straightforward loop is a good solution. Streams are also acceptable if readable.
 
 ```java
 import java.util.List;
@@ -507,6 +554,13 @@ public class TransactionSummary {
 Discuss whether missing descriptions should be ignored or rejected, whether returning an unmodifiable list is desirable, and whether null input should mean an empty result or invalid input. This sample skips null elements/descriptions and returns an empty list for null input.
 
 ## Coding Exercise B — Word Frequency
+
+The runnable reference class prints the same counts from both the enhanced-for loop and Stream implementations:
+
+```text
+{java=2, kotlin=1, is=1, fun=1}
+{java=2, kotlin=1, is=1, fun=1}
+```
 
 The candidate should not need advanced regular-expression knowledge. A simple English-text solution is sufficient for this exercise.
 
