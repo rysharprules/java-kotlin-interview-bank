@@ -4,8 +4,10 @@ public class Counter {
         void increment() { count++; }
         int value() { return count; }
     }
+
     public static void main(String[] args) {
-        // Call increment concurrently from multiple threads.
-        // Why might the final value be lower than expected? How would you fix it?
+        UnsafeCounter counter = new UnsafeCounter();
+        // Imagine multiple threads calling increment() concurrently.
+        System.out.println(counter.value());
     }
 }
