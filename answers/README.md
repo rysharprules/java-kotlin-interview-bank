@@ -33,7 +33,7 @@ employees.add(new Employee(1, "Alex"));
 System.out.println(employees.size());
 ```
 
-**Result:** the second add throws a `ClassCastException` at runtime. A `TreeSet` needs a natural ordering (`Comparable`) or an explicit `Comparator`; this record provides neither. It is not a hash/equality question at that point—the sorted set needs to know how to compare employees.
+**Result:** the first add throws a `ClassCastException` at runtime. A `TreeSet` needs a natural ordering (`Comparable`) or an explicit `Comparator`; this record provides neither. It attempts to compare the first element as it is inserted, so the failure happens before a second value is added. It is not a hash/equality question at that point—the sorted set needs to know how to compare employees.
 
 For example, supply a comparator:
 
