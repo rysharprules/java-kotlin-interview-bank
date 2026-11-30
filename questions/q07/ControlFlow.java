@@ -1,12 +1,13 @@
 public class ControlFlow {
     public static void main(String[] args) {
-        int total = 0;
-        for (int i = 1; i <= 5; i++) {
-            if (i == 3) continue;
-            total += i;
+        outer:
+        for (int row = 1; row <= 3; row++) {
+            for (int column = 1; column <= 3; column++) {
+                if (row == 2 && column == 2) {
+                    break outer;
+                }
+                System.out.println(row + "," + column);
+            }
         }
-        System.out.println(total);
-
-        // Follow-up: what changes if continue is replaced with break?
     }
 }
