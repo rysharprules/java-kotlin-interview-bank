@@ -2,15 +2,34 @@
 
 ## Suggested 60-minute flow
 - 5 min: introductions and role context
-- 10 min: fundamentals (equality, polymorphism, null handling)
-- 20 min: coding/problem solving (collections, streams, testing/refactoring)
-- 15 min: engineering judgement (concurrency, errors, service design)
+- 15 min: fundamentals and verbal follow-ups
+- 10 min: short coding prompt or code review
+- 20 min: practical coding or engineering depth
 - 10 min: Java-to-Kotlin transition and candidate questions
 
-Don't ask all 15. A balanced core set: Q01, Q04, Q06, Q09, Q11 and Q15. Use the others as alternatives or follow-ups.
+Don't ask all 15. Choose questions based on the candidate's experience and the time available. The current priority set is Q01, Q02, Q03, Q04, Q05, Q07, Q08, Q09, Q10, Q11, Q12, Q13 and Q15.
 
-## What to look for
-Prefer clear reasoning, asking clarifying questions, decomposition, tests, and trade-offs over perfect syntax or trivia. Candidates may use an IDE and explain their approach. Probe assumptions and edge cases.
+## Candidate versus reviewer material
+
+Candidate-facing code in `questions/` should contain only the code they need to inspect or complete. Keep follow-up questions verbal and keep expected answers, outputs and variations in `answers/README.md`. Q05 and Q09 are suitable short coding prompts that can be pasted into Webex chat.
+
+## Question selection notes
+
+- **Q01 Equality:** ask what the HashSet size prints. Then ask verbally what changes with TreeSet, and what changes if Employee becomes a normal class without equals/hashCode.
+- **Q02 Polymorphism:** ask why the overridden method on the Dog object is called, and why a Dog-only method cannot be called through an Animal reference.
+- **Q03 Overloading:** ask what the call prints. Then change the declared variable type from Collection<String> to List<String> and ask why the selected overload changes. Contrast compile-time overload resolution with runtime overriding.
+- **Q04 Streams:** ask them to explain the pipeline and output. Then remove toList(): what is the type of names, and what does println show? Listen for lazy evaluation and the need for a terminal operation.
+- **Q05 Null handling:** give the short scaffold and ask them to implement a safe department-name lookup. Discuss guard clauses, Optional and Kotlin safe-call/Elvis syntax.
+- **Q06 Collections:** back burner. Ask which collection they would choose for repeated membership checks and why, if useful.
+- **Q07 Control flow:** ask what the nested-loop example prints. Follow up: “What's the difference between break and a labelled break?”
+- **Q08 Exceptions:** ask about the output and why returning zero is problematic. Probe checked versus unchecked exceptions and a better return/error strategy.
+- **Q09 Discount:** ask them to implement the stated 10-or-more boundary. Discuss tests at 9, 10 and 11, invalid values and money representation.
+- **Q10 Code review:** ask “What do you think of this code? What issues do you see?” Keep the revised implementation hidden initially; optionally show it after their review and ask what behaviour changes.
+- **Q11 Concurrency:** ask why count++ can lose updates. Ask for two fixes: synchronized and AtomicInteger.
+- **Q12 Generics:** ask what the generic method does and prints. Change List<String> to List<Object> or List<?> and ask what changes; optionally ask for a high-level explanation of type erasure.
+- **Q13 Resources:** let the candidate notice the missing close and explain try-with-resources.
+- **Q14 Service design/testing:** back burner, not required for the standard interview.
+- **Q15 Java to Kotlin:** ask them to explain or translate the simple filter/map pipeline. Look for conceptual understanding rather than memorised syntax.
 
 ## Scoring (1–4)
 1 — Weak: struggles to explain or make progress, little awareness of risks.
@@ -20,22 +39,4 @@ Prefer clear reasoning, asking clarifying questions, decomposition, tests, and t
 
 Rate evidence across fundamentals, problem-solving, code quality, testing, engineering judgement, communication and Kotlin adaptability. Write observable evidence, not personality impressions.
 
-## Answer signals / follow-ups
-
-Use `answers/README.md` for the full interviewer reference, including exact console output and the expected behaviour of code variations.
-
-- **Q01 Equality:** records provide value-based equals/hashCode; a HashSet contains one of the duplicate values. A TreeSet needs Comparable or a Comparator; without one, adding the second element throws ClassCastException. A plain class without equals/hashCode uses identity equality by default.
-- **Q02 Polymorphism:** overridden instance methods dispatch at runtime. Compile-time type controls accessible members.
-- **Q03 Overloading:** overload selection is compile-time. String wins for a string literal, Integer for 42 via boxing; process(null) is ambiguous between unrelated String and Integer overloads.
-- **Q04 Streams:** intermediate operations are lazy; terminal operations trigger traversal. Avoid side effects. Stream.toList() returns an unmodifiable list.
-- **Q05 Null:** choose a clear contract (validation, nullable return, Optional, domain result). Optional.ofNullable handles a possibly-null starting value. Kotlin safe-call and Elvis operators provide concise null handling.
-- **Q06 Collections:** List membership scans linearly; HashSet average lookup is constant time. Consider conversion cost, duplicates, ordering and memory.
-- **Q07 Control flow:** output is 12; continue skips 3. Replacing it with break exits at 3 and output becomes 3.
-- **Q08 Exceptions:** discuss validation, exception boundaries, checked/unchecked exceptions, propagation and recovery.
-- **Q09 Discount:** clarify the 10-or-more boundary; test 9/10/11, invalid values and rounding. Money should generally use BigDecimal or integer minor units, not binary floating point.
-- **Q10 Refactoring:** ask the candidate to review the code, prioritise improvements and explain how they would preserve behaviour with tests. Consider null policy, whitespace, Locale.ROOT and readability.
-- **Q11 Concurrency:** count++ is read-modify-write and not atomic. Use AtomicInteger, synchronized, or appropriate locking; volatile alone does not make increment atomic.
-- **Q12 Generics:** generics provide compile-time type safety. List<?> is safely readable as Object but not writable with an arbitrary value; List<Object> is not a supertype of List<String>.
-- **Q13 Resources:** resources need a clear lifecycle and should be closed, preferably with try-with-resources. AutoCloseable and suppressed exceptions are useful deeper points.
-- **Q14 Service design:** validate whether the candidate separates business logic from data access and can test the service with a fake repository, without a real database.
-- **Q15 Kotlin transition:** translate the filter/map pipeline. Look for understanding of data classes, val/var, null safety, collection mutability and Java platform types; syntax memorisation is not the goal.
+Use `answers/README.md` for exact outputs, expected compile/runtime behaviour, sample solutions and interviewer-only follow-ups. Accept other correct approaches when the candidate can explain their trade-offs.
