@@ -22,47 +22,20 @@ Rate evidence across fundamentals, problem-solving, code quality, testing, engin
 
 ## Answer signals / follow-ups
 
-### Q01 Equality, collections, mutability
-Record value equality; both record instances are equal, so HashSet stores one. Explain equals/hashCode contract. Mutable hash keys are dangerous. Kotlin data classes generate value equality.
+Use `answers/README.md` for the full interviewer reference, including exact console output and the expected behaviour of code variations.
 
-### Q02 Polymorphism
-Overridden instance methods dispatch at runtime. Compile-time type controls accessible members; Dog-specific fetch isn't on Animal. Discuss composition and interfaces.
-
-### Q03 Overloading
-Overload selection is compile-time. String wins for a string literal, Integer for 42 via boxing; process(null) is ambiguous between unrelated String and Integer overloads.
-
-### Q04 Streams
-Filter, map, distinct, sort, terminal toList. Intermediate operations are lazy. Avoid side effects; discuss flatMap and parallelism only when relevant.
-
-### Q05 Null
-Recognize null dereference; choose contract deliberately (validation, nullable return, Optional, domain result). Kotlin safe-call and Elvis; don't blindly replace all nulls with defaults.
-
-### Q06 Collections
-List contains linear scan; HashSet average constant-time lookup. Consider set conversion cost, duplicates, order, memory and hash quality. HashMap/LinkedHashMap/TreeMap trade-offs.
-
-### Q07 Control flow
-Output is 12. Continue skips 3. Labelled break exits the labelled loop; candidate should trace rather than guess.
-
-### Q08 Exceptions
-Invalid input and valid age 0 become indistinguishable. Discuss validation, error/result types, exception boundaries, checked/unchecked, propagation and try-with-resources.
-
-### Q09 Testing
-Boundary cases at 9/10/11, zero/negative, rounding, invalid inputs. Money should generally use BigDecimal or integer minor units, not binary floating point.
-
-### Q10 Refactoring
-Maintain behavior but clarify contract: null input, null elements, blank strings, locale-aware case conversion, immutability, tests. Readability beats cleverness.
-
-### Q11 Concurrency
-count++ is read-modify-write and not atomic. Use AtomicInteger, synchronized, or appropriate locking; volatile alone does not make increment atomic. Discuss visibility and race conditions.
-
-### Q12 Generics
-List<?> is safely readable as Object but not writable except null; List<Object> is not a supertype of List<String>. Bounded type parameters and PECS where relevant.
-
-### Q13 Resources
-Close resources, preferably try-with-resources. AutoCloseable, suppressed exceptions and cleanup on exceptional paths.
-
-### Q14 Service design
-Clarify definition of valid, null policy, currency, rounding, and scale. Use BigDecimal, separate concerns, test; consider large data, streaming/paging and grouping.
-
-### Q15 Kotlin transition
-Equivalent pipeline: filter active, map names. Expect val/var, data class, null safety, immutable List vs MutableList, extension functions and familiarity with Java platform types. Adaptability matters more than syntax memorization.
+- **Q01 Equality:** records provide value-based equals/hashCode; a HashSet contains one of the duplicate values. A TreeSet needs Comparable or a Comparator; without one, adding the second element throws ClassCastException. A plain class without equals/hashCode uses identity equality by default.
+- **Q02 Polymorphism:** overridden instance methods dispatch at runtime. Compile-time type controls accessible members.
+- **Q03 Overloading:** overload selection is compile-time. String wins for a string literal, Integer for 42 via boxing; process(null) is ambiguous between unrelated String and Integer overloads.
+- **Q04 Streams:** intermediate operations are lazy; terminal operations trigger traversal. Avoid side effects. Stream.toList() returns an unmodifiable list.
+- **Q05 Null:** choose a clear contract (validation, nullable return, Optional, domain result). Optional.ofNullable handles a possibly-null starting value. Kotlin safe-call and Elvis operators provide concise null handling.
+- **Q06 Collections:** List membership scans linearly; HashSet average lookup is constant time. Consider conversion cost, duplicates, ordering and memory.
+- **Q07 Control flow:** output is 12; continue skips 3. Replacing it with break exits at 3 and output becomes 3.
+- **Q08 Exceptions:** discuss validation, exception boundaries, checked/unchecked exceptions, propagation and recovery.
+- **Q09 Discount:** clarify the 10-or-more boundary; test 9/10/11, invalid values and rounding. Money should generally use BigDecimal or integer minor units, not binary floating point.
+- **Q10 Refactoring:** ask the candidate to review the code, prioritise improvements and explain how they would preserve behaviour with tests. Consider null policy, whitespace, Locale.ROOT and readability.
+- **Q11 Concurrency:** count++ is read-modify-write and not atomic. Use AtomicInteger, synchronized, or appropriate locking; volatile alone does not make increment atomic.
+- **Q12 Generics:** generics provide compile-time type safety. List<?> is safely readable as Object but not writable with an arbitrary value; List<Object> is not a supertype of List<String>.
+- **Q13 Resources:** resources need a clear lifecycle and should be closed, preferably with try-with-resources. AutoCloseable and suppressed exceptions are useful deeper points.
+- **Q14 Service design:** validate whether the candidate separates business logic from data access and can test the service with a fake repository, without a real database.
+- **Q15 Kotlin transition:** translate the filter/map pipeline. Look for understanding of data classes, val/var, null safety, collection mutability and Java platform types; syntax memorisation is not the goal.
